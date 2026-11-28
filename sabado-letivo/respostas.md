@@ -32,12 +32,29 @@ c) O Composer usa PSR-4: o namespace `App\Domain\Feira` aponta para `app/Domain/
 
 ### Saídas
 ```
-(cole aqui o curl.exe -i de /status, /manutencao e /inicio)
+$ curl -i http://127.0.0.1:8000/status
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"sistema":"Feira Digital do Sertão","tema":"Tema 01","autor":"Halef","versao":"1.0"}
+
+$ curl -i http://127.0.0.1:8000/manutencao
+HTTP/1.1 503 Service Unavailable
+Content-Type: text/html; charset=utf-8
+
+Sistema em manutenção
+
+$ curl -i http://127.0.0.1:8000/inicio
+HTTP/1.1 302 Found
+Location: http://127.0.0.1:8000
+Content-Type: text/html; charset=utf-8
 ```
 
-a) Content-Type do /status: _(responda aqui)_ — Location do /inicio: _(responda aqui)_
-b) _(responda aqui)_
-c) _(responda aqui)_
+(Linhas de cabeçalho `Set-Cookie` omitidas para não expor tokens de sessão.)
+
+a) Content-Type do /status: `application/json` (o Laravel converte o array em JSON) — Location do /inicio: `http://127.0.0.1:8000` (rota `/`).
+b) `/simular/abc` dá 404. O `where('quantidade', '[0-9]+(\.[0-9]+)?')` não deixa a rota casar com "abc", então o roteador nem chega a chamar a closure.
+c) Participaram a rota em `web.php`, a closure e a classe `App\Domain\Feira\ProdutoPorPeso` (o Model do domínio, que calcula o preço). Não houve controller nem view: a closure devolveu o texto direto com status 200.
 
 ## R04: Layout, menu e página inicial
 
