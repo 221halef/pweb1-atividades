@@ -44,6 +44,13 @@ class ProdutoController extends Controller
         return view('produtos.index', ['produtos' => $this->itens()]);
     }
 
+    public function json()
+    {
+        $dados = array_map(fn ($produto) => $produto->paraArray(), $this->itens());
+
+        return response()->json($dados);
+    }
+
     public function show(int $indice)
     {
         $itens = $this->itens();

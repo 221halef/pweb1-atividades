@@ -86,11 +86,15 @@ b) Saídas coladas acima (cabeçalhos `Set-Cookie` omitidos).
 
 ### Saídas
 ```
-(cole aqui o curl.exe -i de /produtos/json)
+$ curl -i http://127.0.0.1:8000/produtos/json
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[{"nome":"Feij\u00e3o de corda","tipo":"por kg","preco":12},{"nome":"Rapadura","tipo":"por unidade","preco":4},{"nome":"Queijo coalho","tipo":"por kg","preco":38}]
 ```
 
 a) Saída colada acima.
-b) _(responda aqui)_
+b) Sem `paraArray()`, o JSON ficou `[{},{},{}]`: os atributos `private` não são visíveis para o `json_encode`/`JsonResponse`, então nenhum dado aparece. Com `paraArray()`, o próprio objeto devolve um array público com nome, tipo e preço; por isso voltei a usá-lo.
 
 ## R08: Formulário de cadastro
 

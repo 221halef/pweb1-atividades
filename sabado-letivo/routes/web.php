@@ -38,6 +38,8 @@ Route::get('/manutencao', function () {
 
 Route::get('/produtos', [ProdutoController::class, 'index'])->name('produtos.index');
 
+Route::get('/produtos/json', [ProdutoController::class, 'json'])->name('produtos.json');
+
 Route::get('/produtos/{indice}', [ProdutoController::class, 'show'])
     ->whereNumber('indice')
     ->name('produtos.show');
