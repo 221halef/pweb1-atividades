@@ -120,26 +120,35 @@ e) Clique em "Cadastrar": 1ª requisição (GET `/produtos/novo`) busca o formul
 
 ### route:list
 ```
-(cole aqui a saída de php artisan route:list --except-vendor)
+$ php artisan route:list --except-vendor
+
+  GET|HEAD   / ..................................... inicio › routes/web.php:7
+  GET|HEAD   inicio ...................... inicio.redirect › routes/web.php:50
+  GET|HEAD   manutencao ....................... manutencao › routes/web.php:35
+  GET|HEAD   produtos ............... produtos.index › ProdutoController@index
+  POST       produtos ............... produtos.store › ProdutoController@store
+  GET|HEAD   produtos/json ............ produtos.json › ProdutoController@json
+  GET|HEAD   produtos/novo ........ produtos.create › ProdutoController@create
+  GET|HEAD   produtos/{indice} ........ produtos.show › ProdutoController@show
+  GET|HEAD   simular/{quantidade} ................ simular › routes/web.php:28
+  GET|HEAD   sobre ................................. sobre › routes/web.php:14
+  GET|HEAD   status ............................... status › routes/web.php:19
+  GET|HEAD   {fallbackPlaceholder} ......................... routes/web.php:54
+
+                                                           Showing [12] routes
 ```
+A tabela de rotas do README.md foi preenchida com essas rotas.
 
 ### Caminho de três requisições
-1. Closure: _(ex.: GET /simular/2 -> rota (web.php) -> closure -> objeto ProdutoPorPeso -> texto 200)_
-2. Controller e view: _(responda aqui)_
-3. JSON: _(responda aqui)_
+1. Closure: GET /simular/2.5 -> rota (web.php) -> closure -> objeto `App\Domain\Feira\ProdutoPorPeso` -> `calcularPreco(2.5)` -> texto "2.5 kg de Feijão de corda custam R$ 30,00" -> HTML 200.
+2. Controller e view: GET /produtos -> rota `produtos.index` (web.php) -> `ProdutoController@index` -> `itens()` cria objetos de `App\Domain\Feira` -> view `produtos.index` (que usa `layouts.app` e `partials.menu`) -> HTML 200.
+3. JSON: GET /produtos/json -> rota `produtos.json` (web.php) -> `ProdutoController@json` -> `paraArray()` em cada objeto -> `response()->json($dados)` -> application/json 200.
 
 ### Perguntas de revisão
-1. Qual a diferença entre uma requisição GET e uma POST? Dê um exemplo de cada no seu sistema.
-   _(responda aqui)_
-2. O que o `declare(strict_types=1);` muda? O que aconteceria ao passar `'12'` (texto) para um parâmetro `float` com ele ligado?
-   _(responda aqui)_
-3. Por que os atributos das suas classes são `private`? Como a view consegue mostrar o nome do item?
-   _(responda aqui)_
-4. Qual a diferença entre `{{ $x }}` e `{!! $x !!}` no Blade? Qual é mais seguro e por quê?
-   _(responda aqui)_
-5. No seu projeto, onde está o Model, a View e o Controller? (Lembre: ainda não usamos banco de dados.)
-   _(responda aqui)_
-6. O que acontece se uma rota nova for escrita abaixo do `Route::fallback`?
-   _(responda aqui)_
-7. O que significam os códigos 200, 302, 404, 419 e 503? Em que parte do seu sistema cada um aparece?
-   _(responda aqui)_
+1. GET pede/consulta um recurso e não deveria mudar estado; POST envia dados para criar/alterar algo. Exemplo: GET /produtos mostra a lista; POST /produtos com `_token`, tipo, nome e preço cadastra um item na sessão.
+2. `declare(strict_types=1)` liga a tipagem estrita nas chamadas de funções/métodos do arquivo. Com ele ligado, passar `'12'` (string) para um parâmetro `float` lança `TypeError`, em vez de converter o texto para `12.0` como aconteceria no modo coercitivo.
+3. `private` esconde os atributos e obriga o acesso pelos getters, protegendo as regras da classe (ninguém muda o preço diretamente para zero). A view consegue mostrar o nome chamando `$produto->getNome()`, que é `public`.
+4. `{{ $x }}` aplica `htmlspecialchars` (escapa HTML); `{!! $x !!}` imprime o conteúdo cru. `{{ }}` é mais seguro: se `$x` vier de um usuário com `<script>`, o script aparece como texto e não é executado (XSS).
+5. Model: as classes em `app/Domain/Feira/` (sem banco de dados, são objetos comuns). View: `resources/views/**.blade.php`. Controller: `app/Http/Controllers/ProdutoController.php`, chamado pelas rotas em `routes/web.php`.
+6. A rota nova nunca é encontrada: o `Route::fallback` casa com qualquer caminho não registrado e, se ela estiver abaixo dele, o fallback responde primeiro com 404. Por isso o fallback é a última rota do arquivo.
+7. 200 = sucesso (páginas e JSON do sistema); 302 = redirecionamento (`/inicio` para `/`, e após o cadastro para a lista); 404 = não encontrado (`abort(404)` em `/produtos/99` e fallback); 419 = sessão/token CSRF inválido (POST sem `@csrf`); 503 = serviço indisponível (`/manutencao`).

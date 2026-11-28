@@ -32,5 +32,15 @@ Pasta: `app/Domain/Feira/`
 
 | Verbo | Endereço | Nome | Quem atende |
 |---|---|---|---|
-| GET | / | inicio | closure + view inicio |
-| | | | |
+| GET | / | inicio | closure + view `inicio` |
+| GET | /sobre | sobre | closure (texto) |
+| GET | /status | status | closure (array -> JSON) |
+| GET | /simular/{quantidade} | simular | closure + `ProdutoPorPeso` |
+| GET | /manutencao | manutencao | closure (503) |
+| GET | /inicio | inicio.redirect | closure (302 para `/`) |
+| GET | /produtos | produtos.index | `ProdutoController@index` + view `produtos.index` |
+| GET | /produtos/novo | produtos.create | `ProdutoController@create` + view `produtos.create` |
+| POST | /produtos | produtos.store | `ProdutoController@store` |
+| GET | /produtos/json | produtos.json | `ProdutoController@json` (JSON) |
+| GET | /produtos/{indice} | produtos.show | `ProdutoController@show` + view `produtos.show` |
+| GET | qualquer outro | — | `Route::fallback` + view `nao-encontrada` (404) |
