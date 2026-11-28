@@ -24,9 +24,9 @@ Pasta: `app/Domain/Feira/`
 
 | Classe | Mãe ou filha | O que o método polimórfico faz nela |
 |---|---|---|
-| _(Produto)_ | mãe (abstrata) | _(declara `calcularPreco`)_ |
-| | filha | |
-| | filha | |
+| `App\Domain\Feira\Produto` | mãe (abstrata) | declara `calcularPreco(float $quantidade): float` e `tipo()`; valida nome/preço e implementa `paraArray()` |
+| `App\Domain\Feira\ProdutoPorPeso` | filha | `tipo()` devolve "por kg"; `calcularPreco()` multiplica o preço por qualquer quantidade positiva |
+| `App\Domain\Feira\ProdutoUnitario` | filha | `tipo()` devolve "por unidade"; `calcularPreco()` exige quantidade inteira positiva antes de multiplicar |
 
 ## Rotas (R10)
 

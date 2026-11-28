@@ -1,18 +1,32 @@
 # Respostas: sábado letivo (28/11/2026)
 
-Nome: _(seu nome)_
-Tema: _(número e nome)_
+Nome: Halef
+Tema: 01 - Feira Digital do Sertão
 
 ## R02: Classes do domínio
 
 ### Saída do tinker
 ```
-(cole aqui a saída do terminal)
+$ php artisan tinker --execute="..."
+App\Domain\Feira\ProdutoPorPeso {#6368
+  -nome: "Feijão de corda"
+  -preco: 12.0
+}
+30.0
+array:3 [
+  "nome" => "Feijão de corda"
+  "tipo" => "por kg"
+  "preco" => 12.0
+]
+"Rapadura"
+"por unidade"
+12.0
+InvalidArgumentException: O preço deve ser maior que zero.
 ```
 
-a) Saída colada acima.
-b) Tabela de classes preenchida no README.md: _(sim/não)_
-c) _(responda aqui)_
+a) Saída colada acima: objeto de `ProdutoPorPeso`, `calcularPreco(2.5)` = 30.0, `paraArray()`, objeto de `ProdutoUnitario` com `calcularPreco(3)` = 12.0 e a exceção ao criar um produto com preço 0.
+b) Tabela de classes preenchida no README.md: sim.
+c) O Composer usa PSR-4: o namespace `App\Domain\Feira` aponta para `app/Domain/Feira/` e o autoload procura o arquivo com o mesmo nome da classe (`Produto.php`, `ProdutoPorPeso.php`). Se o nome diferir, ele não encontra o arquivo e dá "Class not found".
 
 ## R03: Rotas rápidas
 
