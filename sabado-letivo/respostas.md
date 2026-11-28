@@ -58,13 +58,13 @@ c) Participaram a rota em `web.php`, a closure e a classe `App\Domain\Feira\Prod
 
 ## R04: Layout, menu e página inicial
 
-a) _(responda aqui)_
-b) _(responda aqui)_
+a) `resources/views/layouts/app.blade.php`, `resources/views/partials/menu.blade.php` e `resources/views/inicio.blade.php`. O Blade substitui `@yield('titulo')` e `@yield('conteudo')` pelas seções da view filha e inclui o menu.
+b) `route('inicio')` gera a URL a partir do nome da rota. Se o endereço mudar, todos os links que usam o nome acompanham; com `href="/"` seria preciso editar cada link na mão.
 
 ## R05: A lista pelo controller
 
-a) _(responda aqui)_
-b) _(responda aqui)_
+a) É polimorfismo: a chamada é sempre `$produto->calcularPreco(2)`, mas cada filha implementa o método à sua maneira. `ProdutoPorPeso` usa o preço por kg (Feijão: R$ 24,00 e Queijo: R$ 76,00); `ProdutoUnitario` calcula por unidade (Rapadura: R$ 8,00). O PHP escolhe a implementação conforme a classe real do objeto.
+b) GET /produtos -> rota em `web.php` -> `ProdutoController@index` -> `itens()` cria objetos de `App\Domain\Feira` (e remonta os que vieram da sessão) -> view `produtos.index` -> HTML 200. A classe do domínio entra no controller, como Model.
 
 ## R06: Detalhe, abort(404) e fallback
 

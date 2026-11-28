@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Feira\ProdutoPorPeso;
+use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -34,6 +35,8 @@ Route::get('/simular/{quantidade}', function (float $quantidade) {
 Route::get('/manutencao', function () {
     return response('Sistema em manutenção', 503);
 })->name('manutencao');
+
+Route::get('/produtos', [ProdutoController::class, 'index'])->name('produtos.index');
 
 Route::get('/inicio', function () {
     return redirect()->route('inicio');
