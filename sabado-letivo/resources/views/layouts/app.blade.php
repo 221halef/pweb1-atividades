@@ -3,27 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('titulo', 'Feira Digital')</title>
-    <style>
-        body { font-family: sans-serif; margin: 2rem auto; max-width: 48rem; line-height: 1.5; }
-        nav a { margin-right: 1rem; }
-        .erros { color: #b91c1c; }
-        .sucesso { color: #15803d; }
-        label { display: block; margin-top: .75rem; }
-        input { display: block; width: 20rem; max-width: 100%; }
-    </style>
+    <title>@yield('titulo', 'Feira Digital do Sertão')</title>
 </head>
 <body>
     @include('partials.menu')
 
-    <h1>@yield('titulo', 'Feira Digital')</h1>
+    <main>
+        @yield('conteudo')
+    </main>
 
-    @if (session('mensagem'))
-        <p class="sucesso">{{ session('mensagem') }}</p>
+    @if (session('sucesso'))
+        <p style="color: green;">{{ session('sucesso') }}</p>
     @endif
 
-    <main>
-        @yield('conteudo', $conteudo ?? '')
-    </main>
+    <footer>
+        <p>Feira Digital do Sertão — Halef, 2026.</p>
+    </footer>
 </body>
 </html>

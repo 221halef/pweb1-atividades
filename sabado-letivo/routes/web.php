@@ -4,7 +4,10 @@ use App\Domain\Feira\ProdutoPorPeso;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('inicio', [
+        'sistema' => 'Feira Digital do Sertão',
+        'tema' => 'Tema 01: venda de produtos da feira',
+    ]);
 })->name('inicio');
 
 Route::get('/sobre', function () {
