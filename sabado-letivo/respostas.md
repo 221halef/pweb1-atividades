@@ -70,11 +70,17 @@ b) GET /produtos -> rota em `web.php` -> `ProdutoController@index` -> `itens()` 
 
 ### Saídas
 ```
-(cole aqui o curl.exe -i de /produtos/99 e /qualquer-coisa: primeira linha e Content-Type)
+$ curl -i http://127.0.0.1:8000/produtos/99
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=utf-8
+
+$ curl -i http://127.0.0.1:8000/qualquer-coisa
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=utf-8
 ```
 
-a) _(responda aqui)_
-b) Saídas coladas acima.
+a) `/produtos/99` casa com a rota `produtos.show`, o controller não acha o índice e chama `abort(404)`: aparece a página de erro padrão do Laravel ("Not Found"). `/qualquer-coisa` não casa com nenhuma rota, então quem responde é o `Route::fallback`, que devolve a view `nao-encontrada` com o layout do sistema.
+b) Saídas coladas acima (cabeçalhos `Set-Cookie` omitidos).
 
 ## R07: JSON pelo controller
 

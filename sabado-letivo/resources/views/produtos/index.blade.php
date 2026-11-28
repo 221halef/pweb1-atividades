@@ -5,9 +5,9 @@
 @section('conteudo')
     <h1>Produtos da feira</h1>
     <ul>
-        @forelse ($produtos as $produto)
+        @forelse ($produtos as $indice => $produto)
             <li>
-                {{ $produto->getNome() }} ({{ $produto->tipo() }}):
+                <a href="{{ route('produtos.show', $indice) }}">{{ $produto->getNome() }}</a> ({{ $produto->tipo() }}):
                 2 custam R$ {{ number_format($produto->calcularPreco(2), 2, ',', '.') }}
             </li>
         @empty

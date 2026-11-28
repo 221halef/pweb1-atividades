@@ -43,4 +43,18 @@ class ProdutoController extends Controller
     {
         return view('produtos.index', ['produtos' => $this->itens()]);
     }
+
+    public function show(int $indice)
+    {
+        $itens = $this->itens();
+
+        if (! isset($itens[$indice])) {
+            abort(404);
+        }
+
+        return view('produtos.show', [
+            'produto' => $itens[$indice],
+            'indice' => $indice,
+        ]);
+    }
 }

@@ -38,6 +38,14 @@ Route::get('/manutencao', function () {
 
 Route::get('/produtos', [ProdutoController::class, 'index'])->name('produtos.index');
 
+Route::get('/produtos/{indice}', [ProdutoController::class, 'show'])
+    ->whereNumber('indice')
+    ->name('produtos.show');
+
 Route::get('/inicio', function () {
     return redirect()->route('inicio');
 })->name('inicio.redirect');
+
+Route::fallback(function () {
+    return response()->view('nao-encontrada', [], 404);
+});

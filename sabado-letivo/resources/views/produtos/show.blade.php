@@ -1,11 +1,18 @@
 @extends('layouts.app')
 
-@section('titulo', $produto['nome'])
+@section('titulo', 'Detalhe do produto')
 
 @section('conteudo')
-    <p><strong>Categoria:</strong> {{ $produto['categoria'] }}</p>
-    <p><strong>Estoque:</strong> {{ $produto['estoque'] }}</p>
-    <p><strong>Preço:</strong> R$ {{ number_format($produto['preco'], 2, ',', '.') }}</p>
-    <p>{{ $produto['descricao'] }}</p>
-    <p><a href="{{ route('produtos.index') }}">Voltar aos produtos</a></p>
+    <h1>{{ $produto->getNome() }}</h1>
+    <p>Tipo: {{ $produto->tipo() }}</p>
+    <p>Preço base: R$ {{ number_format($produto->getPreco(), 2, ',', '.') }}</p>
+    <ul>
+        @foreach ([1, 2, 5] as $quantidade)
+            <li>
+                {{ $quantidade }} {{ $produto->tipo() }}:
+                R$ {{ number_format($produto->calcularPreco($quantidade), 2, ',', '.') }}
+            </li>
+        @endforeach
+    </ul>
+    <p><a href="{{ route('produtos.index') }}">Voltar à lista</a></p>
 @endsection
