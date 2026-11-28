@@ -44,6 +44,31 @@ class ProdutoController extends Controller
         return view('produtos.index', ['produtos' => $this->itens()]);
     }
 
+    public function create()
+    {
+        return view('produtos.create');
+    }
+
+    public function store(Request $request)
+    {
+        $dados = $request->validate([
+            'tipo' => 'required|in:peso,unidade',
+            'nome' => 'required|min:3',
+            'preco' => 'required|numeric',
+        ]);
+
+        try {
+            $produto = $this->criar($dados); // a classe confere a regra de negócio
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['preco' => $e->getMessage()])->withInput();
+        }
+
+        session()->push('produtos', $dados); // guarda os DADOS, não o objeto
+
+        return redirect()->route('produtos.index')
+            ->with('sucesso', "{$produto->getNome()} cadastrado!");
+    }
+
     public function json()
     {
         $dados = array_map(fn ($produto) => $produto->paraArray(), $this->itens());

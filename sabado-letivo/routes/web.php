@@ -38,6 +38,9 @@ Route::get('/manutencao', function () {
 
 Route::get('/produtos', [ProdutoController::class, 'index'])->name('produtos.index');
 
+Route::get('/produtos/novo', [ProdutoController::class, 'create'])->name('produtos.create');
+Route::post('/produtos', [ProdutoController::class, 'store'])->name('produtos.store');
+
 Route::get('/produtos/json', [ProdutoController::class, 'json'])->name('produtos.json');
 
 Route::get('/produtos/{indice}', [ProdutoController::class, 'show'])

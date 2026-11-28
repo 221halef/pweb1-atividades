@@ -98,23 +98,23 @@ b) Sem `paraArray()`, o JSON ficou `[{},{},{}]`: os atributos `private` não sã
 
 ## R08: Formulário de cadastro
 
-a) Testes:
-1. Enviar vazio: _(o que apareceu)_
-2. Preço `abc`: _(o que apareceu)_
-3. Preço `0`: _(o que apareceu)_
-4. Cadastro certo: _(o que apareceu)_
+a) Testes (feitos no navegador/curl com cookie e token CSRF):
+1. Enviar vazio: `The nome field is required.` e `The preco field is required.` (validação do Laravel) e o formulário volta com os campos.
+2. Preço `abc`: `The preco field must be a number.` (validação `numeric`).
+3. Preço `0`: `O preço deve ser maior que zero.` (exceção da classe `Produto`).
+4. Cadastro certo (`unidade`, `Manga`, `3.5`): redireciona para `/produtos`, aparece "Manga cadastrado!" e o item entra na lista (índice 3). Também testei `Banana`, `2.5`, com a mesma saída.
 
-b) _(responda aqui)_
+b) No teste (3) quem recusou foi a classe de domínio: o `validate` aceita `0` como número. O `criar()` lançou `InvalidArgumentException`, o `catch` do controller chamou `back()->withErrors(['preco' => $e->getMessage()])->withInput()` e a view exibiu a mensagem via `@error('preco')`.
 
 c)
 ```
-(cole aqui a primeira linha do curl.exe -i -X POST)
+HTTP/1.1 419 unknown status
 ```
-_(por que 419?)_
+O corpo mostra "Page Expired". O 419 acontece porque o `curl -X POST` não enviou o cookie de sessão nem o token `_token` gerado por `@csrf`; o middleware de CSRF do grupo `web` barrou a requisição.
 
-d) _(responda aqui)_
+d) A sessão guarda o array `$dados` (tipo, nome e preço) porque ele é só informação: strings e números. Nesta versão (Laravel 12.74.0) `config/session.php` não tem mais a chave `serialization` — a sessão é gravada como JSON criptografado. Um objeto com atributos `private` não sobreviveria a essa conversão com seus dados; por isso o `criar()` remonta o objeto a cada requisição.
 
-e) _(responda aqui)_
+e) Clique em "Cadastrar": 1ª requisição (GET `/produtos/novo`) busca o formulário com `@csrf`; depois o POST `/produtos` (2ª requisição) envia `_token` + dados -> rota `produtos.store` -> `ProdutoController@store` -> `validate` -> `criar()` (objeto `ProdutoUnitario`) -> `session()->push('produtos', $dados)` -> redirect 302 (3ª requisição, GET `/produtos`) -> `index()` remonta os objetos -> view `produtos.index` mostra a lista e a mensagem de sucesso da sessão. Ao todo, três requisições HTTP.
 
 ## R10: Testes finais e explicações
 
