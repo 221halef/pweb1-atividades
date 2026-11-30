@@ -244,3 +244,70 @@ O status é `302 Found` e o cabeçalho que indica o destino é `Location: /`. Is
 
 Porque o link foi gerado com `route('sobre')`, usando o nome da rota, e não a URL fixa `/sobre`. Como o nome `sobre` continuou apontando para a rota (mesmo depois de mudar o caminho para `/quem-somos`), o Laravel resolveu automaticamente o novo endereço. Isso desacopla os links do caminho literal da rota.
 
+## Atividade 04: Verbos HTTP e os erros 405 e 419
+
+### O que eu fiz
+
+1. Acrescentei a rota `POST /mensagem` retornando `"Mensagem recebida"`.
+2. Testei `GET /mensagem` no navegador/curl e copiei a resposta.
+3. Enviei um `POST /mensagem` pelo curl e colei a saída.
+4. Preenchi a tabela de status.
+
+### Saídas do terminal
+
+```text
+$ curl.exe -i http://127.0.0.1:8000/mensagem
+HTTP/1.1 404 Not Found
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.5.12
+Cache-Control: no-cache, private
+Date: Mon, 30 Nov 2026 18:09:11 GMT
+Content-Type: text/html; charset=utf-8
+
+Essa página não existe no sistema da Feira.
+```
+
+```text
+$ curl.exe -i -X POST http://127.0.0.1:8000/mensagem
+HTTP/1.1 419 unknown status
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.5.12
+Cache-Control: no-cache, private
+date: Mon, 30 Nov 2026 18:09:11 GMT
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html>
+...
+        <title>Page Expired</title>
+...
+                        419                    </h1>
+                    <div class="ml-4 text-lg text-black">
+                        Page Expired                    </div>
+...
+</html>
+```
+
+> Observação: o `GET /mensagem` caiu no `Route::fallback`, por isso retornou o 404 personalizado do sistema em vez da página 405 padrão do Laravel. A rota `/mensagem` existe apenas como POST; sem o fallback, o comportamento esperado seria 405 Method Not Allowed.
+
+### Tabela
+
+| Situação | Status | O que significa |
+|---|---:|---|
+| GET em `/sobre` | 200 | A rota existe para GET e a requisição foi atendida com sucesso. |
+| GET em `/inicio` | 302 | A rota existe, mas redireciona o cliente para outra URL (`/`). |
+| GET em `/produtos/abc` | 404 | A URL não casou com a rota por causa da restrição `whereNumber('id')`; recurso/rota não encontrada. |
+| GET em `/mensagem` | 404 | Não existe rota GET para `/mensagem`; neste projeto o `fallback` respondeu com 404 próprio. Sem fallback, o esperado seria 405. |
+| POST em `/mensagem` pelo curl | 419 | A rota POST existe, mas a requisição foi rejeitada pela proteção CSRF por não enviar token válido. |
+
+### Perguntas
+
+**O POST pelo curl devolveu 419. Que proteção é essa? Qual cookie da atividade 02 da aula anterior tem relação com ela?**
+
+É a proteção CSRF (Cross-Site Request Forgery) do Laravel. Ela exige que requisições que alteram estado (como POST) enviem um token válido, ligado à sessão do usuário. O cookie relacionado é o `XSRF-TOKEN` (e também o cookie de sessão, como `feira-digital-do-sertao-session`), que o Laravel usa para validar que a requisição veio de um formulário legítimo da aplicação.
+
+**Como um formulário da sua própria página consegue passar por essa proteção? (Você vai fazer isso na atividade 09.)**
+
+Incluindo o campo oculto gerado por `@csrf` dentro do formulário. O Blade gera um `<input type="hidden" name="_token" value="...">` com o token da sessão atual; quando o formulário é enviado, o Laravel compara esse token com o token da sessão e aceita a requisição.
+
