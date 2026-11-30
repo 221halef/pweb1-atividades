@@ -19,6 +19,7 @@ Este é o meu repositório de atividades da disciplina. Cada aula tem a sua pró
 |---|---|---|---|
 | 01 | [`aula01-ferramentas`](aula01-ferramentas/) | Ferramentas para inspecionar a Web | ✅ |
 | 02 | [`aula02-php-http`](aula02-php-http/) | PHP e HTTP na prática | ✅ |
+| 05 | [`aula05-mvc`](aula05-mvc/) | Rotas, Views e Controllers no Laravel | ✅ |
 | 06 | [`aula06-pratica`](aula06-pratica/) | Laravel na prática: rotas, views e controllers | ✅ |
 
 ## Projeto integrador: Perfil do Estudante
@@ -59,3 +60,19 @@ As saídas e explicações das dez atividades estão em [`aula06-pratica/respost
 ## Regras de privacidade
 
 Não envie cookies, senhas, IP público, telefone ou e-mail pessoal.
+
+## Como rodar o projeto da aula 05 (MVC)
+
+Dentro de [`aula05-mvc/`](aula05-mvc/):
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+sed -i 's/^SESSION_DRIVER=database/SESSION_DRIVER=file/' .env
+php artisan serve
+```
+
+Depois acesse `http://127.0.0.1:8000`. Nesta máquina o `vendor/`, o `.env` e a chave já estão prontos: basta rodar `php artisan serve`.
+
+As saídas e explicações das dez atividades estão em [`aula05-mvc/respostas.md`](aula05-mvc/respostas.md).
