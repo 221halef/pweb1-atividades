@@ -385,3 +385,65 @@ Porque `public/` é a pasta exposta pelo servidor web; arquivos nela podem ser a
 
 No teste, ao remover o `@endsection` e limpar as views compiladas, a página renderizou de forma incorreta: o conteúdo apareceu fora do layout e o `main` ficou vazio, em vez de exibir a página montada corretamente. Isso mostra que a seção não foi fechada e o Blade não conseguiu encaixar o conteúdo no `@yield('conteudo')`. Corrigi adicionando o `@endsection` de volta.
 
+## Atividade 06: Dados na view, diretivas e segurança
+
+### O que eu fiz
+
+1. Adicionei o link `Produtos` no menu com `route('produtos.index')`.
+2. Criei a rota `GET /produtos` enviando uma lista de arrays para `produtos.index`.
+3. Criei a view `resources/views/produtos/index.blade.php` estendendo o layout, com tabela, `@forelse`, `@empty` e destaque para preço > 30.
+4. Testei o `@empty` deixando a lista vazia.
+5. Testei XSS: inseri item com `<script>alert('invadido')</script>`, observei a saída com `{{ }}` (escapado) e com `{!! !!}` (não escapado). Depois voltei para `{{ }}` e removi o item malicioso.
+
+### Saídas / evidências
+
+Listagem normal:
+
+```html
+<tr>
+    <td>Queijo coalho</td>
+    <td>R$ 35,00</td>
+    <td> <span class="destaque">Destaque</span> </td>
+</tr>
+<tr>
+    <td>Rapadura</td>
+    <td>R$ 6,50</td>
+    <td></td>
+</tr>
+<tr>
+    <td>Mel de abelha</td>
+    <td>R$ 28,00</td>
+    <td></td>
+</tr>
+```
+
+Teste `@empty` (`$produtos = []`):
+
+```html
+<tbody>
+    <tr><td colspan="3">Nenhum produto cadastrado.</td></tr>
+</tbody>
+```
+
+Teste XSS com `{{ $produto['nome'] }}`:
+
+```html
+<td>&lt;script&gt;alert(&#039;invadido&#039;)&lt;/script&gt;</td>
+```
+
+Teste XSS com `{!! $produto['nome'] !!}`:
+
+```html
+<td><script>alert('invadido')</script></td>
+```
+
+### Perguntas
+
+**Qual a diferença entre `{{ }}` e `{!! !!}`? Qual função da Aula 02 o `{{ }}` usa por baixo?**
+
+`{{ }}` imprime o conteúdo escapando caracteres especiais de HTML, então tags viram texto. `{!! !!}` imprime o conteúdo cru, sem escapar, permitindo que HTML/JS seja interpretado pelo navegador. Por baixo, `{{ }}` usa escape de HTML (equivalente ao `htmlspecialchars`/`e()` do Laravel), como vimos na Aula 02 ao tratar saída segura para evitar XSS.
+
+**Por que usar `@forelse` em vez de `@foreach` com um `@if` separado?**
+
+Porque `@forelse` já trata os dois casos: quando há itens, percorre; quando a lista está vazia, executa o bloco `@empty`. Isso deixa a intenção mais clara e evita código extra para verificar se a coleção está vazia antes ou dentro do loop.
+

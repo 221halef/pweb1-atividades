@@ -22,6 +22,16 @@ Route::get('/saudacao/{nome?}', function (string $nome = 'visitante') {
     return "Olá, {$nome}!";
 });
 
+Route::get('/produtos', function () {
+    $produtos = [
+        ['nome' => 'Queijo coalho', 'preco' => 35.0],
+        ['nome' => 'Rapadura', 'preco' => 6.5],
+        ['nome' => 'Mel de abelha', 'preco' => 28.0],
+    ];
+
+    return view('produtos.index', ['produtos' => $produtos]);
+})->name('produtos.index');
+
 Route::redirect('/inicio', '/');
 
 Route::post('/mensagem', function () {
