@@ -511,3 +511,75 @@ O namespace é `App\Http\Controllers`. Ele bate com a pasta `app/Http/Controller
 
 O Laravel encontra a classe do controller, mas não encontra o método informado. Ao acessar a rota, ocorre erro interno: `Call to undefined method App\Http\Controllers\PaginaController::sobr()` (HTTP 500). Corrigi voltando o nome do método para `sobre` e limpando o cache de rotas.
 
+## Atividade 08: Um controller para o seu tema
+
+### O que eu fiz
+
+1. Copiei `app/Domain` do `sabado-letivo` para `aula05-mvc`, reutilizando `Produto`, `ProdutoPorPeso` e `ProdutoUnitario`.
+2. Criei `ProdutoController` com `php artisan make:controller ProdutoController`.
+3. No controller, implementei:
+   - método privado `produtos()` montando pelo menos 4 objetos de classes filhas diferentes;
+   - `index()` enviando a lista para `produtos.index`;
+   - `show(int $id)` enviando um item para `produtos.show` ou `abort(404)` se não existir.
+4. Substituí as rotas de `/produtos` pelas rotas do controller, com nomes `produtos.index` e `produtos.show`.
+5. Nas views, usei getters (`getNome()`, `getPreco()`) e chamei `tipo()` e `calcularPreco(2)`, método sobrescrito nas classes filhas.
+6. Testei `/produtos`, `/produtos/1` e `/produtos/99`.
+
+### Saídas do terminal
+
+```text
+$ curl.exe -i http://127.0.0.1:8000/produtos | head -20
+HTTP/1.1 200 OK
+...
+<title>Produtos | Feira Digital do Sertão</title>
+```
+
+```html
+<tbody>
+    <tr>
+        <td>1</td><td>Queijo coalho</td><td>por unidade</td><td>R$ 35,00</td><td>R$ 70,00</td>
+    </tr>
+    <tr>
+        <td>2</td><td>Feijão de corda</td><td>por kg</td><td>R$ 12,00</td><td>R$ 24,00</td>
+    </tr>
+    <tr>
+        <td>3</td><td>Rapadura</td><td>por unidade</td><td>R$ 6,50</td><td>R$ 13,00</td>
+    </tr>
+    <tr>
+        <td>4</td><td>Farinha de mandioca</td><td>por kg</td><td>R$ 8,00</td><td>R$ 16,00</td>
+    </tr>
+</tbody>
+```
+
+```text
+$ curl.exe -i http://127.0.0.1:8000/produtos/1 | head -20
+HTTP/1.1 200 OK
+...
+<title>Detalhe do produto | Feira Digital do Sertão</title>
+```
+
+```text
+$ curl.exe -i http://127.0.0.1:8000/produtos/99 | head -20
+HTTP/1.1 404 Not Found
+...
+<title>Not Found</title>
+...
+                        404                    </h1>
+                    <div class="ml-4 text-lg text-black">
+                        Not Found                    </div>
+```
+
+### Perguntas
+
+**Na listagem, o mesmo método dá resultados diferentes para cada item. Que conceito da Aula 03 é esse?**
+
+É polimorfismo. O método `calcularPreco(2)` (e também `tipo()`) é chamado da mesma forma em todos os itens, mas cada classe filha implementa seu próprio comportamento: `ProdutoUnitario` calcula por unidade inteira, enquanto `ProdutoPorPeso` calcula por peso.
+
+**O que o `abort(404)` faz? Qual status aparece no `curl.exe -i` de `/produtos/99`?**
+
+`abort(404)` interrompe a execução e faz o Laravel devolver imediatamente uma resposta de erro 404. No teste de `/produtos/99`, o `curl -i` mostrou `HTTP/1.1 404 Not Found`.
+
+**Quem chama o seu controller? Descreva o caminho desde a URL até a view.**
+
+Quem chama o controller é o roteador do Laravel. O caminho é: o navegador/curl faz a requisição HTTP para a URL; o `public/index.php` recebe e entrega para o kernel/aplicação Laravel; o roteador verifica `routes/web.php`, encontra a rota correspondente e despacha para o método do `ProdutoController`; o método busca/monta os dados de domínio e retorna `view(...)`; o Blade renderiza a view em HTML; o Laravel envia a resposta HTTP ao cliente.
+

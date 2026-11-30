@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PaginaController;
+use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PaginaController::class, 'inicio'])->name('inicio');
@@ -15,15 +16,8 @@ Route::get('/saudacao/{nome?}', function (string $nome = 'visitante') {
     return "Olá, {$nome}!";
 });
 
-Route::get('/produtos', function () {
-    $produtos = [
-        ['nome' => 'Queijo coalho', 'preco' => 35.0],
-        ['nome' => 'Rapadura', 'preco' => 6.5],
-        ['nome' => 'Mel de abelha', 'preco' => 28.0],
-    ];
-
-    return view('produtos.index', ['produtos' => $produtos]);
-})->name('produtos.index');
+Route::get('/produtos', [ProdutoController::class, 'index'])->name('produtos.index');
+Route::get('/produtos/{id}', [ProdutoController::class, 'show'])->whereNumber('id')->name('produtos.show');
 
 Route::redirect('/inicio', '/');
 
