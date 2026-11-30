@@ -583,3 +583,89 @@ HTTP/1.1 404 Not Found
 
 Quem chama o controller é o roteador do Laravel. O caminho é: o navegador/curl faz a requisição HTTP para a URL; o `public/index.php` recebe e entrega para o kernel/aplicação Laravel; o roteador verifica `routes/web.php`, encontra a rota correspondente e despacha para o método do `ProdutoController`; o método busca/monta os dados de domínio e retorna `view(...)`; o Blade renderiza a view em HTML; o Laravel envia a resposta HTTP ao cliente.
 
+## Atividade 09: Formulário com validação
+
+### O que eu fiz
+
+1. Criei as rotas `GET /produtos/create` e `POST /produtos`, com nomes `produtos.create` e `produtos.store`.
+2. Implementei `create()` e `store(Request $request)` no `ProdutoController`.
+3. Criei `resources/views/produtos/create.blade.php` com `@csrf`, `old()` e `@error`.
+4. No `store`, validei `nome` e `preco`, criei um `ProdutoUnitario`, guardei em sessão (`produtos_cadastrados`) e redirecionei com `with('sucesso', ...)`.
+5. No `index`, juntei os produtos fixos com os cadastrados na sessão. No layout, exibi `session('sucesso')`.
+6. Testei envio vazio, preço `abc`, envio correto e envio sem `@csrf`.
+
+### Saídas do terminal
+
+Envio com campos vazios (POST redireciona de volta para o create):
+
+```text
+HTTP/1.1 302 Found
+Location: http://127.0.0.1:8000/produtos/create
+```
+
+Erros exibidos ao voltar ao formulário:
+
+```html
+<p class="erro">The nome field is required.</p>
+...
+<input name="preco" value="">
+<p class="erro">The preco field is required.</p>
+```
+
+Envio com `preco=abc`:
+
+```text
+HTTP/1.1 302 Found
+Location: http://127.0.0.1:8000/produtos/create
+```
+
+```html
+<input name="preco" value="abc">
+<p class="erro">The preco field must be a number.</p>
+```
+
+Envio correto (`nome=Bolo de milho`, `preco=12.50`):
+
+```text
+HTTP/1.1 302 Found
+Location: http://127.0.0.1:8000/produtos
+```
+
+Página de produtos após o redirect:
+
+```html
+<p class="sucesso">Cadastro realizado!</p>
+...
+<td>5</td>
+<td>Bolo de milho</td>
+<td>por unidade</td>
+<td>R$ 12,50</td>
+<td>R$ 25,00</td>
+```
+
+Envio sem `@csrf`:
+
+```text
+HTTP/1.1 419 unknown status
+...
+<title>Page Expired</title>
+...
+                        419                    </h1>
+                    <div class="ml-4 text-lg text-black">
+                        Page Expired                    </div>
+```
+
+### Perguntas
+
+**Quando a validação falha, por que os campos continuam preenchidos? Quem faz isso?**
+
+Porque o Laravel guarda os dados enviados na sessão como *old input* quando a validação falha e redireciona de volta. Na view, a função/helper `old('campo')` recupera esse valor e o coloca de volta no input. Assim o usuário não precisa digitar tudo novamente.
+
+**Por que o `store` redireciona em vez de mostrar uma view diretamente? (Pense no que acontece se o usuário apertar F5.)**
+
+Para aplicar o padrão Post/Redirect/Get. Se o `store` retornasse uma view diretamente após o POST, apertar F5 reenviaria o formulário e poderia duplicar o cadastro. Com o redirect para `produtos.index`, o F5 recarrega apenas um GET da listagem, sem reenviar o POST.
+
+**Os itens cadastrados continuam lá depois que você fecha o navegador? Por quê? O que vai resolver isso nas próximas aulas?**
+
+Não de forma garantida/durável como em banco de dados: eles ficam na sessão. Dependendo da configuração e do fechamento da sessão/navegador, podem ser perdidos. A sessão é armazenamento temporário ligado ao usuário. O que vai resolver isso de forma persistente nas próximas aulas é salvar os dados em banco de dados (migrations, models/Eloquent).
+

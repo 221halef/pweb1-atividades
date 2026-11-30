@@ -9,6 +9,9 @@
     @include('partials.menu')
 
     <main>
+        @if (session('sucesso'))
+            <p class="sucesso">{{ session('sucesso') }}</p>
+        @endif
         @yield('conteudo')
     </main>
 
