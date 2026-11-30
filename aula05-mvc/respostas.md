@@ -178,3 +178,69 @@ Route::get('/produtos/{id}', function (int $id) {
 
 O `?` torna o parâmetro opcional, então a rota casa tanto com `/saudacao/Ana` quanto com `/saudacao`. O `= 'visitante'` define o valor padrão quando nenhum nome é passado. Se eu tirar o valor padrão e acessar `/saudacao`, o Laravel não teria um valor para preencher o argumento `$nome`, o que causaria erro na execução da closure (parâmetro obrigatório ausente / erro de argumento). Ou seja, o `?` permite a ausência do segmento na URL, mas ainda é preciso ter um valor padrão ou tratar a ausência no código.
 
+## Atividade 03: Rotas nomeadas, redirecionamento e 404 próprio
+
+### O que eu fiz
+
+1. Dei nome à rota de “sobre”: passei a rota para `/quem-somos` com `->name('sobre')`.
+2. Na view `contato`, adicionei o link `<a href="{{ route('sobre') }}">Sobre o sistema</a>`.
+3. Acrescentei `Route::redirect('/inicio', '/');` e um `Route::fallback(...)` retornando uma mensagem própria com status 404.
+4. Testei com `curl.exe -i` as URLs `/inicio` e `/qualquer-coisa`.
+5. Mudei a URL da rota `sobre` para `/quem-somos` mantendo o mesmo nome `sobre`; ao inspecionar o HTML da página de contato, o link já apontava para `/quem-somos`.
+
+### Saídas do terminal
+
+```text
+$ curl.exe -i http://127.0.0.1:8000/inicio
+HTTP/1.1 302 Found
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.5.12
+Cache-Control: no-cache, private
+Date: Mon, 30 Nov 2026 18:08:40 GMT
+Location: /
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="refresh" content="0;url='/'" />
+        <title>Redirecting to /</title>
+    </head>
+    <body>
+        Redirecting to <a href="/">/</a>.
+    </body>
+</html>
+```
+
+```text
+$ curl.exe -i http://127.0.0.1:8000/qualquer-coisa
+HTTP/1.1 404 Not Found
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.5.12
+Cache-Control: no-cache, private
+Date: Mon, 30 Nov 2026 18:08:40 GMT
+Content-Type: text/html; charset=utf-8
+
+Essa página não existe no sistema da Feira.
+```
+
+```text
+$ curl.exe -s http://127.0.0.1:8000/contato | grep -n "Sobre"
+11:    <p><a href="http://127.0.0.1:8000/quem-somos">Sobre o sistema</a></p>
+```
+
+> Observação: os valores de `Set-Cookie` foram omitidos no registro.
+
+### Perguntas
+
+**Na saída de `/inicio`, qual é o status e qual cabeçalho diz para onde ir? Onde vimos isso na Aula 01?**
+
+O status é `302 Found` e o cabeçalho que indica o destino é `Location: /`. Isso foi visto na Aula 01 ao estudar redirecionamentos HTTP: o servidor responde com um código 3xx e o cabeçalho `Location` informa ao cliente qual URL deve ser acessada em seguida.
+
+**Por que o link continuou funcionando depois que a URL mudou?**
+
+Porque o link foi gerado com `route('sobre')`, usando o nome da rota, e não a URL fixa `/sobre`. Como o nome `sobre` continuou apontando para a rota (mesmo depois de mudar o caminho para `/quem-somos`), o Laravel resolveu automaticamente o novo endereço. Isso desacopla os links do caminho literal da rota.
+
