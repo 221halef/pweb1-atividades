@@ -4,15 +4,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('inicio');
 
 Route::get('/quem-somos', function () {
-    return 'Sistema da Feira Digital do Sertão';
+    return view('sobre');
 })->name('sobre');
 
 Route::get('/contato', function () {
     return view('contato');
-});
+})->name('contato');
 
 Route::get('/produtos/{id}', function (int $id) {
     return "Detalhes do produto número {$id}";

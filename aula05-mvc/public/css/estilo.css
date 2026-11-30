@@ -1,0 +1,19 @@
+:root { --bg:#f7f3ea; --card:#fffdf8; --ink:#2b2118; --brand:#6b4f2a; --accent:#2f7d4c; --line:#d8ccb8; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: Georgia, serif; background: var(--bg); color: var(--ink); }
+nav, footer { background: var(--card); border-bottom: 1px solid var(--line); padding: 16px 24px; }
+footer { border-top: 1px solid var(--line); border-bottom: 0; margin-top: 40px; font-size: 14px; }
+nav a { margin-right: 14px; color: var(--brand); text-decoration: none; font-weight: bold; }
+nav a:hover { color: var(--accent); }
+main { max-width: 900px; margin: 32px auto; padding: 0 20px; }
+h1 { color: var(--brand); }
+table { width: 100%; border-collapse: collapse; background: var(--card); }
+th, td { border: 1px solid var(--line); padding: 10px; text-align: left; }
+th { background: #efe4d1; }
+.destaque { color: var(--accent); font-weight: bold; }
+form { background: var(--card); padding: 20px; border: 1px solid var(--line); max-width: 560px; }
+label { display:block; margin-bottom: 12px; }
+input, button { width: 100%; padding: 10px; margin-top: 4px; font: inherit; }
+button { width: auto; background: var(--brand); color: white; border: 0; cursor: pointer; }
+.erro { color: #a1260d; margin: 4px 0 12px; }
+.sucesso { background: #e5f3ea; border: 1px solid #9ac3aa; padding: 12px; margin-bottom: 16px; }

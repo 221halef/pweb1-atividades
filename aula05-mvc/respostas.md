@@ -311,3 +311,77 @@ Content-Type: text/html; charset=utf-8
 
 Incluindo o campo oculto gerado por `@csrf` dentro do formulário. O Blade gera um `<input type="hidden" name="_token" value="...">` com o token da sessão atual; quando o formulário é enviado, o Laravel compara esse token com o token da sessão e aceita a requisição.
 
+## Atividade 05: Um layout para todas as páginas
+
+### O que eu fiz
+
+1. Criei o layout `resources/views/layouts/app.blade.php` com `@yield('titulo')`, `@yield('conteudo')`, `@include('partials.menu')` e link para `asset('css/estilo.css')`.
+2. Criei `resources/views/partials/menu.blade.php` com links usando `route()` para `inicio`, `sobre` e `contato`.
+3. Criei `public/css/estilo.css` com estilo simples para o sistema.
+4. Transformei `contato` e `sobre` em views filhas usando `@extends('layouts.app')`, `@section` e `@endsection`. A rota `/quem-somos` passou a retornar a view `sobre`.
+5. Abri as páginas e conferi o código-fonte com `curl` (equivalente ao Ctrl+U). Fiz também o teste de esquecer o `@endsection`.
+
+### Saídas / evidências
+
+```html
+<!-- Trecho do Ctrl+U de /quem-somos -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sobre | Feira Digital do Sertão</title>
+    <link rel="stylesheet" href="http://127.0.0.1:8000/css/estilo.css">
+</head>
+<body>
+    <nav>
+    <strong>Feira Digital do Sertão</strong>
+    <a href="http://127.0.0.1:8000">Início</a>
+    <a href="http://127.0.0.1:8000/quem-somos">Sobre</a>
+    <a href="http://127.0.0.1:8000/contato">Contato</a>
+</nav>
+    <main>
+            <h1>Sobre o sistema</h1>
+    <p>Sistema da Feira Digital do Sertão, criado para apresentar produtos e informações da feira do território.</p>
+    </main>
+    <footer>Programação Web I | IFCE Campus Boa Viagem</footer>
+</body>
+</html>
+```
+
+Teste esquecendo `@endsection` na view `contato` (arquivo temporário com seção aberta e sem fechamento):
+
+```text
+# Saída observada ao acessar /contato sem @endsection (após limpar views compiladas)
+HTTP/1.1 200 OK
+...
+<p>Esqueci o endsection</p>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+...
+    <main>
+            </main>
+...
+</html>
+```
+
+O conteúdo da seção vazou para fora do layout e o `main` ficou vazio. Depois corrigi restaurando o `@endsection`.
+
+### Perguntas
+
+**O HTML que o navegador recebeu (Ctrl+U) tem `@extends` ou `@yield`? Por quê?**
+
+Não. O navegador recebeu HTML puro já processado. As diretivas `@extends`, `@yield`, `@section` e `@include` são instruções do Blade; quem as interpreta é o Laravel/Blade no servidor, gerando o HTML final antes de enviar a resposta.
+
+**Quem transformou o Blade em HTML?**
+
+O motor de templates Blade, executado pelo Laravel no lado do servidor, durante o processamento da view.
+
+**Por que o CSS fica em `public/css`, e não em `resources/views`? (Lembre do papel da pasta `public/`.)**
+
+Porque `public/` é a pasta exposta pelo servidor web; arquivos nela podem ser acessados diretamente pelo navegador via URL (`/css/estilo.css`). Já `resources/views` contém arquivos-fonte das views Blade, que não devem ser servidos diretamente; eles são processados pelo Laravel.
+
+**O que acontece se você esquecer o `@endsection`? Teste, copie o erro e corrija.**
+
+No teste, ao remover o `@endsection` e limpar as views compiladas, a página renderizou de forma incorreta: o conteúdo apareceu fora do layout e o `main` ficou vazio, em vez de exibir a página montada corretamente. Isso mostra que a seção não foi fechada e o Blade não conseguiu encaixar o conteúdo no `@yield('conteudo')`. Corrigi adicionando o `@endsection` de volta.
+
