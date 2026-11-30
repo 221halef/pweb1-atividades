@@ -447,3 +447,67 @@ Teste XSS com `{!! $produto['nome'] !!}`:
 
 Porque `@forelse` já trata os dois casos: quando há itens, percorre; quando a lista está vazia, executa o bloco `@empty`. Isso deixa a intenção mais clara e evita código extra para verificar se a coleção está vazia antes ou dentro do loop.
 
+## Atividade 07: Tirando a lógica das rotas
+
+### O que eu fiz
+
+1. Criei o controller com `php artisan make:controller PaginaController`.
+2. Implementei `inicio()`, `sobre()` e `contato()` retornando suas views.
+3. Atualizei `routes/web.php` para usar `[PaginaController::class, 'metodo']`, mantendo os nomes `inicio`, `sobre` e `contato`.
+4. Rodei `php artisan route:list` e comparei com a Atividade 01.
+5. Testei erro proposital: troquei `sobre` por `sobr` na rota e acessei `/quem-somos`.
+
+### Saídas do terminal
+
+```text
+$ php artisan make:controller PaginaController
+
+ INFO Controller [app/Http/Controllers/PaginaController.php] created successfully.
+```
+
+```text
+$ php artisan route:list
+
+ GET|HEAD / .. inicio › PaginaController@inicio
+ GET|HEAD contato .. contato › PaginaController@contato
+ ANY inicio .. Illuminate\Routing › RedirectController
+ POST mensagem .. routes/web.php:30
+ GET|HEAD produtos .. produtos.index › routes/web.php:18
+ GET|HEAD produtos/{id} .. routes/web.php:10
+ GET|HEAD quem-somos .. sobre › PaginaController@sobre
+ GET|HEAD saudacao/{nome?} .. routes/web.php:14
+ GET|HEAD storage/{path} storage.local › vendor/laravel/framework/src/Illum…
+ PUT storage/{path} storage.local.upload › vendor/laravel/framework/sr…
+ GET|HEAD up .. Illuminate\Foundation › HealthCheck
+ GET|HEAD {fallbackPlaceholder} .. routes/web.php:34
+
+ Showing [12] routes
+```
+
+Erro proposital (método `sobr` inexistente):
+
+```text
+HTTP/1.1 500 Internal Server Error
+...
+Call to undefined method App\Http\Controllers\PaginaController::sobr()
+...
+Route Context
+controller: App\Http\Controllers\PaginaController@sobr
+route name: sobre
+middleware: web
+```
+
+### Perguntas
+
+**O que mudou na coluna de ação do `route:list`?**
+
+Antes, as rotas `/`, `/sobre` e `/contato` apontavam para closures em `routes/web.php:linha`. Agora a coluna de ação mostra o controller e método, por exemplo `PaginaController@inicio`, `PaginaController@sobre`, `PaginaController@contato`. Isso indica que a lógica saiu da closure da rota e foi para métodos do controller.
+
+**Qual é o namespace do `PaginaController`? Por que ele bate com a pasta onde o arquivo está? (Lembre do PSR-4.)**
+
+O namespace é `App\Http\Controllers`. Ele bate com a pasta `app/Http/Controllers` por causa do autoload PSR-4 configurado no Composer/Laravel: o prefixo `App\` é mapeado para a pasta `app/`. Assim, o caminho do namespace corresponde ao caminho do arquivo.
+
+**O que acontece se você errar o nome do método na rota (por exemplo, `'sobr'`)? Teste, copie o erro e corrija.**
+
+O Laravel encontra a classe do controller, mas não encontra o método informado. Ao acessar a rota, ocorre erro interno: `Call to undefined method App\Http\Controllers\PaginaController::sobr()` (HTTP 500). Corrigi voltando o nome do método para `sobre` e limpando o cache de rotas.
+
