@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PaginaController;
+use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,8 @@ Route::redirect('/inicio', '/');
 Route::post('/mensagem', function () {
     return 'Mensagem recebida';
 });
+
+Route::resource('pedidos', PedidoController::class);
 
 Route::fallback(function () {
     return response('Essa página não existe no sistema da Feira.', 404);

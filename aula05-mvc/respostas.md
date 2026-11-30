@@ -669,3 +669,117 @@ Para aplicar o padrão Post/Redirect/Get. Se o `store` retornasse uma view diret
 
 Não de forma garantida/durável como em banco de dados: eles ficam na sessão. Dependendo da configuração e do fechamento da sessão/navegador, podem ser perdidos. A sessão é armazenamento temporário ligado ao usuário. O que vai resolver isso de forma persistente nas próximas aulas é salvar os dados em banco de dados (migrations, models/Eloquent).
 
+## Atividade 10: Um CRUD com resource controller
+
+### O que eu fiz
+
+1. Criei `PedidoController` com `php artisan make:controller PedidoController --resource`.
+2. Registrei `Route::resource('pedidos', PedidoController::class);`.
+3. Rodei `php artisan route:list --name=pedidos` e preenchi a tabela.
+4. Implementei `index`, `create`, `store`, `show` e `destroy`, guardando pedidos na sessão com validação e mensagens de sucesso.
+5. Na listagem, adicionei formulário de exclusão com `@csrf` e `@method('DELETE')`.
+6. Testei listagem vazia, cadastro, detalhe, exclusão e `curl -X DELETE` (sem token deu 419; com token/_method por POST deu 302 para index).
+
+### Saídas do terminal
+
+```text
+$ php artisan make:controller PedidoController --resource
+
+ INFO Controller [app/Http/Controllers/PedidoController.php] created successfully.
+```
+
+```text
+$ php artisan route:list --name=pedidos
+
+ GET|HEAD pedidos .. pedidos.index › PedidoController@index
+ POST pedidos .. pedidos.store › PedidoController@store
+ GET|HEAD pedidos/create .. pedidos.create › PedidoController@create
+ GET|HEAD pedidos/{pedido} .. pedidos.show › PedidoController@show
+ PUT|PATCH pedidos/{pedido} .. pedidos.update › PedidoController@update
+ DELETE pedidos/{pedido} pedidos.destroy › PedidoController@destroy
+ GET|HEAD pedidos/{pedido}/edit . pedidos.edit › PedidoController@edit
+
+ Showing [7] routes
+```
+
+Listagem vazia:
+
+```html
+<tr><td colspan="5">Nenhum pedido cadastrado.</td></tr>
+```
+
+Cadastro (POST /pedidos):
+
+```text
+HTTP/1.1 302 Found
+Location: http://127.0.0.1:8000/pedidos
+```
+
+Após cadastro:
+
+```html
+<p class="sucesso">Pedido cadastrado!</p>
+...
+<td>0</td><td>Maria</td><td>Queijo coalho</td><td>2</td>
+```
+
+Detalhe (`/pedidos/0`):
+
+```html
+<h1>Pedido #0</h1>
+<p><strong>Cliente:</strong> Maria</p>
+<p><strong>Produto:</strong> Queijo coalho</p>
+<p><strong>Quantidade:</strong> 2</p>
+```
+
+Exclusão via curl DELETE direto (sem token CSRF):
+
+```text
+$ curl.exe -i -X DELETE http://127.0.0.1:8000/pedidos/0
+HTTP/1.1 419 unknown status
+...
+<title>Page Expired</title>
+...
+419
+Page Expired
+```
+
+Exclusão via formulário (POST com `_token` e `_method=DELETE`):
+
+```text
+HTTP/1.1 302 Found
+Location: http://127.0.0.1:8000/pedidos
+```
+
+```html
+<p class="sucesso">Pedido excluído!</p>
+...
+<tr><td colspan="5">Nenhum pedido cadastrado.</td></tr>
+```
+
+### Tabela resource
+
+| Método do controller | Verbo HTTP | URI | Nome da rota | Para que serve |
+|---|---|---|---|---|
+| index | GET/HEAD | /pedidos | pedidos.index | Listar pedidos |
+| create | GET/HEAD | /pedidos/create | pedidos.create | Mostrar formulário de criação |
+| store | POST | /pedidos | pedidos.store | Receber e salvar novo pedido |
+| show | GET/HEAD | /pedidos/{pedido} | pedidos.show | Mostrar detalhe de um pedido |
+| edit | GET/HEAD | /pedidos/{pedido}/edit | pedidos.edit | Mostrar formulário de edição |
+| update | PUT/PATCH | /pedidos/{pedido} | pedidos.update | Atualizar pedido existente |
+| destroy | DELETE | /pedidos/{pedido} | pedidos.destroy | Excluir pedido |
+
+### Perguntas
+
+**HTML só envia formulários com GET ou POST. Como o Laravel sabe que o botão de excluir é um DELETE?**
+
+Porque o formulário inclui `@method('DELETE')`, que gera um campo oculto `_method=DELETE`. O Laravel lê esse campo e faz *method spoofing*, tratando a requisição como DELETE mesmo tendo sido enviada como POST.
+
+**Qual status o `curl.exe -X DELETE` devolveu? Por quê?**
+
+Devolveu `419 Page Expired`. O endpoint DELETE existe, mas a requisição não passou pela proteção CSRF: faltou token de sessão válido. Por isso o Laravel rejeitou a requisição antes de executar o destroy.
+
+**Compare: quantas linhas de rota você escreveu na atividade 09 para duas ações, e quantas aqui para sete? Que vantagem e que cuidado isso traz?**
+
+Na atividade 09, escrevi 2 rotas para `create` e `store`. Na atividade 10, escrevi 1 linha (`Route::resource('pedidos', PedidoController::class);`) para registrar as 7 rotas do CRUD. A vantagem é padronização e menos código repetido, seguindo convenções do Laravel. O cuidado é que a convenção cria todas as rotas/métodos esperados; é preciso implementar os métodos necessários, controlar acesso/validação e, se algum não for usado, limitar com `only/except` ou tratar adequadamente.
+
