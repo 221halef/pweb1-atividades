@@ -2,18 +2,35 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
+
 class ProdutoController extends Controller
 {
     public function index()
     {
-        // Por enquanto, uma lista fixa. Na Parte 6 ela vem da sessão;
-        // na Aula 07, do banco de dados.
-        $produtos = [
-            ['nome' => 'Queijo coalho', 'tipo' => 'peso', 'preco' => 38.00, 'estoque' => 12],
-            ['nome' => 'Rapadura', 'tipo' => 'unidade', 'preco' => 4.00, 'estoque' => 0],
-            ['nome' => 'Mel de abelha', 'tipo' => 'unidade', 'preco' => 30.00, 'estoque' => 7],
-        ];
+        // Os produtos agora vêm da sessão do visitante
+        return view('produtos.index', [
+            'produtos' => session('produtos', []),
+        ]);
+    }
 
-        return view('produtos.index', ['produtos' => $produtos]);
+    public function create()
+    {
+        return view('produtos.create');
+    }
+
+    public function store(Request $request)
+    {
+        $dados = $request->validate([
+            'nome' => 'required|min:3|max:100',
+            'tipo' => 'required|in:peso,unidade',
+            'preco' => 'required|numeric|min:0.01',
+            'estoque' => 'required|integer|min:0',
+        ]);
+
+        session()->push('produtos', $dados);
+
+        return redirect()->route('produtos.index')
+            ->with('sucesso', "Produto {$dados['nome']} cadastrado!");
     }
 }

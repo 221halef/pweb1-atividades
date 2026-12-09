@@ -19,11 +19,17 @@ Route::controller(PaginaController::class)->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Produtos
+| Produtos: um grupo com o mesmo controller, o mesmo prefixo na URL e no nome
 |--------------------------------------------------------------------------
 */
-Route::get('/produtos', [ProdutoController::class, 'index'])
-    ->name('produtos.index');
+Route::controller(ProdutoController::class)
+    ->prefix('produtos')
+    ->name('produtos.')
+    ->group(function () {
+        Route::get('/', 'index')->name('index');            // GET  /produtos         produtos.index
+        Route::get('/create', 'create')->name('create');    // GET  /produtos/create  produtos.create
+        Route::post('/', 'store')->name('store');           // POST /produtos         produtos.store
+    });
 
 /*
 |--------------------------------------------------------------------------
