@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BarracaController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,13 @@ Route::controller(ProdutoController::class)
         Route::get('/create', 'create')->name('create');    // GET  /produtos/create  produtos.create
         Route::post('/', 'store')->name('store');           // POST /produtos         produtos.store
     });
+
+/*
+|--------------------------------------------------------------------------
+| Barracas: resource controller (só listar e mostrar)
+|--------------------------------------------------------------------------
+*/
+Route::resource('barracas', BarracaController::class)->only(['index', 'show']);
 
 /*
 |--------------------------------------------------------------------------
