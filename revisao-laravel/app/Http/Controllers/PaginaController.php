@@ -6,17 +6,20 @@ class PaginaController extends Controller
 {
     public function inicio()
     {
-        return 'Feira Digital do Sertão';
+        return view('inicio', [
+            'titulo' => 'Feira Digital do Sertão',
+            'subtitulo' => 'Produtos direto do produtor.',
+        ]);
     }
 
     public function sobre()
     {
-        return 'A feira acontece aos sábados.';
+        return view('sobre');
     }
 
     public function saudacao(string $nome = 'visitante')
     {
-        return "Olá, $nome! Bem-vindo à feira.";
+        return view('saudacao', ['nome' => $nome]);
     }
 
     public function soma(int $a, int $b)

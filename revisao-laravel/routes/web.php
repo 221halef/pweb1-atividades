@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PaginaController;
+use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PaginaController::class, 'inicio'])
@@ -22,6 +23,9 @@ Route::get('/preco/{valor}/{percentual?}',
     [PaginaController::class, 'desconto'])
     ->whereNumber(['valor', 'percentual'])
     ->name('preco');
+
+Route::get('/produtos', [ProdutoController::class, 'index'])
+    ->name('produtos.index');
 
 Route::redirect('/feira', '/');
 

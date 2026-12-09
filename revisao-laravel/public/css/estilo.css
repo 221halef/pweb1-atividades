@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; color: #222; background: #f6f7f5; }
+nav { display: flex; gap: 1.2rem; align-items: center; padding: .8rem 2rem; background: #2f7d32; }
+nav a, nav strong { color: #fff; text-decoration: none; }
+nav strong { margin-right: 1rem; }
+main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+footer { text-align: center; color: #777; font-size: .85rem; padding: 2rem; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: .6rem; border-bottom: 1px solid #ddd; text-align: left; }
+th { background: #e5f4e4; }
+label { display: block; margin-top: 1rem; font-weight: 600; }
+input, select, textarea { display: block; width: 100%; max-width: 420px; padding: .5rem; margin-top: .3rem; font: inherit; }
+button, .botao { display: inline-block; margin-top: 1.2rem; padding: .55rem 1.2rem; background: #2f7d32; color: #fff;
+                 border: 0; border-radius: 4px; text-decoration: none; cursor: pointer; font: inherit; }
+.botao-perigo { background: #c0392b; margin-top: 0; padding: .3rem .8rem; }
+.sucesso { background: #e5f4e4; border-left: 4px solid #2f7d32; padding: .7rem 1rem; }
+.erro { color: #c0392b; }
+.esgotado { color: #c0392b; font-weight: 600; }
+td form { display: inline; }
