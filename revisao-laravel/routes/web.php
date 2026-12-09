@@ -4,28 +4,48 @@ use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PaginaController::class, 'inicio'])
-    ->name('inicio');
+/*
+|--------------------------------------------------------------------------
+| Páginas do site: um grupo que compartilha o mesmo controller
+|--------------------------------------------------------------------------
+*/
+Route::controller(PaginaController::class)->group(function () {
+    Route::get('/', 'inicio')->name('inicio');
+    Route::get('/sobre', 'sobre')->name('sobre');
+    Route::get('/saudacao/{nome?}', 'saudacao')->name('saudacao');
+    Route::get('/soma/{a}/{b}', 'soma')
+        ->whereNumber(['a', 'b'])->name('soma');
+});
 
-Route::get('/sobre', [PaginaController::class, 'sobre'])
-    ->name('sobre');
+/*
+|--------------------------------------------------------------------------
+| Produtos
+|--------------------------------------------------------------------------
+*/
+Route::get('/produtos', [ProdutoController::class, 'index'])
+    ->name('produtos.index');
 
-Route::get('/saudacao/{nome?}',
-    [PaginaController::class, 'saudacao'])
-    ->name('saudacao');
+/*
+|--------------------------------------------------------------------------
+| Área administrativa: prefixo na URL e no nome das rotas
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::view('/painel', 'admin.painel')->name('painel');   // /admin/painel    admin.painel
+    Route::get('/relatorio', function () {                    // /admin/relatorio admin.relatorio
+        return 'Relatório da feira: em construção.';
+    })->name('relatorio');
+});
 
-Route::get('/soma/{a}/{b}',
-    [PaginaController::class, 'soma'])
-    ->whereNumber(['a', 'b'])
-    ->name('soma');
-
+/*
+|--------------------------------------------------------------------------
+| Exercícios da Parte 3
+|--------------------------------------------------------------------------
+*/
 Route::get('/preco/{valor}/{percentual?}',
     [PaginaController::class, 'desconto'])
     ->whereNumber(['valor', 'percentual'])
     ->name('preco');
-
-Route::get('/produtos', [ProdutoController::class, 'index'])
-    ->name('produtos.index');
 
 Route::redirect('/feira', '/');
 
@@ -33,6 +53,11 @@ Route::match(['get', 'post'], '/avaliar', function () {
     return 'Avaliação recebida via ' . request()->method();
 });
 
+/*
+|--------------------------------------------------------------------------
+| Exemplos da parte de rotas
+|--------------------------------------------------------------------------
+*/
 Route::get('/ola', function () {
     return 'Olá, Feira Digital!';
 });
@@ -43,11 +68,11 @@ Route::get('/produto/{id}', function (int $id) {
 
 Route::view('/boas-vindas', 'welcome');
 
-Route::redirect('/loja', '/ola');              // 302
-Route::permanentRedirect('/mercado', '/ola');  // 301
+Route::redirect('/loja', '/ola');               // 302: temporário
+Route::permanentRedirect('/mercado', '/ola');   // 301: permanente
 
 Route::any('/qualquer', function () {
-    return 'Você usou: ' . request()->method();
+    return 'Esta rota aceita qualquer verbo. Você usou: ' . request()->method();
 });
 
 Route::match(['get', 'post'], '/contato', function () {
