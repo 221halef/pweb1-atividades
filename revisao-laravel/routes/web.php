@@ -1,10 +1,22 @@
 <?php
 
+use App\Http\Controllers\PaginaController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [PaginaController::class, 'inicio'])
+    ->name('inicio');
+
+Route::get('/sobre', [PaginaController::class, 'sobre'])
+    ->name('sobre');
+
+Route::get('/saudacao/{nome?}',
+    [PaginaController::class, 'saudacao'])
+    ->name('saudacao');
+
+Route::get('/soma/{a}/{b}',
+    [PaginaController::class, 'soma'])
+    ->whereNumber(['a', 'b'])
+    ->name('soma');
 
 Route::get('/ola', function () {
     return 'Olá, Feira Digital!';
@@ -13,11 +25,6 @@ Route::get('/ola', function () {
 Route::get('/produto/{id}', function (int $id) {
     return "Produto número $id";
 })->whereNumber('id');
-
-Route::get('/saudacao/{nome?}',
-    function (string $nome = 'visitante') {
-        return "Olá, $nome! Bem-vindo à feira.";
-    })->name('saudacao');
 
 Route::view('/boas-vindas', 'welcome');
 
