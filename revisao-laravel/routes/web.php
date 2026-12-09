@@ -18,6 +18,17 @@ Route::get('/soma/{a}/{b}',
     ->whereNumber(['a', 'b'])
     ->name('soma');
 
+Route::get('/preco/{valor}/{percentual?}',
+    [PaginaController::class, 'desconto'])
+    ->whereNumber(['valor', 'percentual'])
+    ->name('preco');
+
+Route::redirect('/feira', '/');
+
+Route::match(['get', 'post'], '/avaliar', function () {
+    return 'Avaliação recebida via ' . request()->method();
+});
+
 Route::get('/ola', function () {
     return 'Olá, Feira Digital!';
 });
@@ -44,5 +55,7 @@ Route::get('/horario-de-funcionamento', function () {
 })->name('horario');
 
 Route::get('/links', function () {
-    return '<a href="' . route('horario') . '">Ver o horário da feira</a>';
+    return '<a href="' . route('horario') . '">Ver o horário da feira</a><br>'
+        . '<a href="' . route('preco', ['valor' => 100, 'percentual' => 20]) . '">'
+        . 'Ver o preço de R$ 100 com 20% de desconto</a>';
 });

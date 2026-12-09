@@ -23,4 +23,12 @@ class PaginaController extends Controller
     {
         return "$a + $b = " . ($a + $b);
     }
+
+    public function desconto(int $valor, int $percentual = 10)
+    {
+        $final = $valor * (1 - $percentual / 100);
+
+        return "De R$ $valor com $percentual% de desconto: R$ "
+            . number_format($final, 2, ',', '.');
+    }
 }
